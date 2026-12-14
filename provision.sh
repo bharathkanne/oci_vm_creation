@@ -195,22 +195,49 @@ PY
     die "Launch response was uncertain. Provisioning is paused; check OCI before resuming."
 fi
 
-# Retry only clear rejections. A timeout or server error might follow a launch
-# that OCI accepted, so pause those cases instead of risking another VM.
+# Retry only explicit, unambiguous OCI rejections. Emit sanitized diagnostics:
+# never print the raw CLI error, request body, account identifiers, or message text.
 if python3 - "$WORK_DIR/launch-error" <<'PY'
-import json, sys
+import json, re, sys
+
+raw = open(sys.argv[1], encoding="utf-8", errors="replace").read()
 try:
-    text = open(sys.argv[1], encoding="utf-8").read()
-    error = json.loads(text[text.index("{"):])
-    capacity = error.get("status") == 500 and error.get("code") == "InternalError" and "out of host capacity" in error.get("message", "").lower()
-    throttled = error.get("status") == 429 and error.get("code") in ("TooManyRequests", "RateLimitExceeded")
-    sys.exit(0 if capacity or throttled else 1)
-except (ValueError, TypeError):
-    sys.exit(1)
+    start = raw.index("{")
+    error = json.loads(raw[start:])
+    status = error.get("status")
+    code = str(error.get("code", ""))
+    request_id = str(error.get("opc-request-id", ""))
+    request_id = request_id[:160] if re.fullmatch(r"[A-Za-z0-9._:/=-]{1,160}", request_id) else "unavailable"
+    capacity = code == "OutOfHostCapacity" or (
+        status == 500 and code == "InternalError"
+        and "out of host capacity" in str(error.get("message", "")).lower()
+    )
+    throttled = status == 429 or code in ("TooManyRequests", "RateLimitExceeded")
+    if capacity:
+        print(f"OCI rejection: class=capacity status={status} code={code} opc-request-id={request_id}")
+        sys.exit(10)
+    if throttled:
+        print(f"OCI rejection: class=throttle status={status} code={code} opc-request-id={request_id}")
+        sys.exit(11)
+except (ValueError, TypeError, OSError):
+    pass
+sys.exit(1)
 PY
 then
+    # This branch is unreachable for the classifier's nonzero sentinels.
+    die "Unexpected OCI error classification result."
+else
+    CLASSIFY_STATUS=$?
+fi
+if [[ "$CLASSIFY_STATUS" -eq 10 ]]; then
+    set_output retry_class capacity
+    set_output pause true
+    log "Host capacity is unavailable. This run will stop; a later scheduled run may retry."
+    exit 0
+elif [[ "$CLASSIFY_STATUS" -eq 11 ]]; then
+    set_output retry_class throttle
     set_output pause false
-    log "OCI rejected the request because of capacity or rate limiting. The next scheduled run may retry."
+    log "OCI rate limit detected. The retry runner may apply a short bounded backoff."
     exit 0
 fi
 die "OCI launch failed or returned an uncertain result. Provisioning is paused; check OCI before resuming."
