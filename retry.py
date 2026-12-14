@@ -9,7 +9,7 @@ import time
 CAPACITY_RETRY_SECONDS = 6 * 60 * 60
 THROTTLE_BASE_SECONDS = 30
 THROTTLE_MAX_SECONDS = 5 * 60
-MAX_ATTEMPTS = 1
+MAX_ATTEMPTS = 60
 SCRIPT = Path(__file__).with_name("provision.sh")
 
 
