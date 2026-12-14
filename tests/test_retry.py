@@ -23,6 +23,7 @@ class RetryTests(unittest.TestCase):
         self.env = patch.dict(os.environ, {
             "PROVISION_MODE": "launch",
             "GITHUB_OUTPUT": str(self.output),
+            "RETRY_WINDOW_ATTEMPTS": "3",
         }, clear=True)
         self.env.start()
         self.addCleanup(self.env.stop)
