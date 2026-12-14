@@ -52,7 +52,7 @@ class RetryTests(unittest.TestCase):
         return result, calls, sleeps
 
     def test_capacity_retries_five_minutes_apart_then_stops_on_acceptance(self):
-        code, calls, sleeps = self.invoke([(0, "pause=true\npause=false\n"), (0, "pause=true\n")])
+        code, calls, sleeps = self.invoke([(0, "pause=true\nretry_class=throttle\npause=false\n"), (0, "pause=true\n")])
         self.assertEqual(code, 0)
         self.assertEqual(calls, [0, 300])
         self.assertEqual(sleeps, [290])
@@ -66,19 +66,19 @@ class RetryTests(unittest.TestCase):
         self.assertEqual(self.output.read_text(), "pause=true\n")
 
     def test_missing_new_decision_cannot_reuse_previous_capacity_rejection(self):
-        code, calls, _ = self.invoke([(0, "pause=false\n"), (0, "")])
+        code, calls, _ = self.invoke([(0, "retry_class=throttle\npause=false\n"), (0, "")])
         self.assertEqual(code, 0)
         self.assertEqual(calls, [0, 300])
         self.assertNotIn("continue=true", self.output.read_text())
 
     def test_disabled_workflow_stops_before_another_launch(self):
-        code, calls, _ = self.invoke([(0, "pause=false\n")], active=[True, False])
+        code, calls, _ = self.invoke([(0, "retry_class=throttle\npause=false\n")], active=[True, False])
         self.assertEqual(code, 0)
         self.assertEqual(calls, [0])
         self.assertNotIn("continue=true", self.output.read_text())
 
     def test_rejected_window_waits_before_requesting_continuation(self):
-        code, calls, sleeps = self.invoke([(0, "pause=false\n")] * 3)
+        code, calls, sleeps = self.invoke([(0, "retry_class=throttle\npause=false\n")] * 3)
         self.assertEqual(code, 0)
         self.assertEqual(calls, [0, 300, 600])
         self.assertEqual(sleeps, [290, 290, 290])
@@ -87,7 +87,7 @@ class RetryTests(unittest.TestCase):
 
     def test_total_budget_stops_without_sleep_or_continuation(self):
         os.environ["REMAINING_ATTEMPTS"] = "1"
-        code, calls, sleeps = self.invoke([(0, "pause=false\n")])
+        code, calls, sleeps = self.invoke([(0, "retry_class=throttle\npause=false\n")])
         self.assertEqual(code, 0)
         self.assertEqual(calls, [0])
         self.assertEqual(sleeps, [])
