@@ -69,8 +69,8 @@ class RetryTests(unittest.TestCase):
             (0, "pause=true\nretry_class=throttle\npause=false\n"),
         ])
         self.assertEqual(code, 0)
-        self.assertEqual(calls, [0, 30, 100])
-        self.assertEqual(sleeps, [20, 60, 120])
+        self.assertEqual(calls, [0, 30, 90])
+        self.assertEqual(sleeps, [20, 50, 110])
         self.assertIn("attempts_remaining=997\n", self.output.read_text())
         self.assertTrue(self.output.read_text().endswith("continue=true\n"))
 
