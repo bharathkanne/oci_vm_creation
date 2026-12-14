@@ -52,8 +52,8 @@ jobs:
       OCI_WORKFLOW_FILE: provision-budget.yml
       VM_DISPLAY_NAME: ${{ vars.VM_DISPLAY_NAME || 'oplify-agent' }}
       PROVISION_MODE: ${{ github.event_name == 'schedule' && 'launch' || inputs.mode }}
-      REMAINING_ATTEMPTS: ${{ inputs.remaining_attempts }}
-      RETRY_WINDOW_ATTEMPTS: ${{ inputs.attempts_per_run }}
+      REMAINING_ATTEMPTS: ${{ inputs.remaining_attempts || 1000 }}
+      RETRY_WINDOW_ATTEMPTS: ${{ inputs.attempts_per_run || 1 }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
