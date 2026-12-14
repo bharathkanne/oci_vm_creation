@@ -1,6 +1,8 @@
 name: Provision Hyderabad VM with a 1000-attempt limit
 
 on:
+  schedule:
+    - cron: '17 */6 * * *'
   workflow_dispatch:
     inputs:
       mode:
@@ -17,9 +19,9 @@ on:
         type: number
         default: 1000
       attempts_per_run:
-        description: 'Attempts in this run (1-60); continuations use 60.'
+        description: 'Attempts in this run (1-60); capacity failures stop after one attempt.'
         type: number
-        default: 60
+        default: 1
 
 permissions:
   contents: read
@@ -34,7 +36,7 @@ jobs:
     # Publishing alone does not enable automatic cloud creation.
     if: (github.event_name == 'workflow_dispatch' && !inputs.automatic) || vars.OCI_PROVISIONING_ENABLED == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 330
+    timeout-minutes: 15
     env:
       OCI_TENANCY: ${{ secrets.OCI_TENANCY }}
       OCI_USER: ${{ secrets.OCI_USER }}
@@ -49,7 +51,7 @@ jobs:
       VM_BOOT_VOLUME_GB: "60"
       OCI_WORKFLOW_FILE: provision-budget.yml
       VM_DISPLAY_NAME: ${{ vars.VM_DISPLAY_NAME || 'oplify-agent' }}
-      PROVISION_MODE: ${{ inputs.mode }}
+      PROVISION_MODE: ${{ github.event_name == 'schedule' && 'launch' || inputs.mode }}
       REMAINING_ATTEMPTS: ${{ inputs.remaining_attempts }}
       RETRY_WINDOW_ATTEMPTS: ${{ inputs.attempts_per_run }}
     steps:
