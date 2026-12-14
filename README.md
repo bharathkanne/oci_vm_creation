@@ -1,6 +1,6 @@
 # Hyderabad Always Free VM provisioner
 
-GitHub Actions retries OCI provisioning at five-minute intervals, with a total budget of up to 1,000 further attempts. Railway is not required. Each launch run makes up to 60 attempts, then passes its remaining budget to an automatic continuation while provisioning remains enabled. A direct invocation of `provision.sh` still makes only one attempt.
+GitHub Actions performs a read-only preflight by default. Launch attempts are guarded by the Always Free checks below. An OCI out-of-host-capacity rejection ends the current runner immediately; when provisioning is enabled, a scheduled run checks again every six hours. HTTP 429 throttling uses bounded exponential backoff (30 seconds, 60 seconds, then up to five minutes), with a configurable per-run limit and a total budget of up to 1,000 rejected requests. A direct invocation of `provision.sh` still makes only one attempt.
 
 ## Resource limits
 
@@ -63,13 +63,13 @@ Publish the workflow on the repository's default branch. Publishing alone does n
 4. Check that the preflight succeeds and approve the specific VM creation configuration.
 5. Set `OCI_PROVISIONING_ENABLED=true` for automatic provisioning, then manually run the workflow with mode `launch` and `remaining_attempts=1000` to start immediately. Clear capacity or rate-limit rejections are retried within the active run. Do not start another launch chain while one is active.
 
-The workflow starts immediately when dispatched and handles five-minute waits itself. It has no cron trigger, so a delayed scheduled run cannot accidentally start a new 1,000-attempt budget. GitHub runner startup and queuing can still delay execution.
+The workflow can be started manually, and a scheduled run checks capacity every six hours while `OCI_PROVISIONING_ENABLED=true`. Capacity failures do not consume a long-lived runner or automatically chain another run. GitHub runner startup and queuing can still delay execution.
 
 The active workflow file is `.github/workflows/provision-budget.yml`. Keep the legacy `provision.yml` workflow disabled. A legacy queued run with no jobs could not be cancelled because GitHub returned a state conflict; its retry runner checks that disabled workflow before any launch. The replacement uses a separate concurrency group, and all continuations and state checks target the replacement workflow.
 
-Within a launch run, the next attempt starts no sooner than five minutes after the previous attempt started. Every attempt repeats the inventory and duplicate checks. After at most 60 rejected attempts, the workflow uses its built-in token to dispatch a new run with `automatic=true` and the reduced `remaining_attempts`; that run requires `OCI_PROVISIONING_ENABLED=true`. The final run stops and disables the workflow when the total budget reaches zero. Runner startup and GitHub queuing can delay transitions. Jobs have a 330-minute timeout, below GitHub's six-hour runner limit. An unexpected job failure stops that run and does not dispatch a continuation.
+Every launch attempt repeats the inventory and duplicate checks. HTTP 429 responses receive bounded exponential backoff, and the workflow stops after the configured attempt window or when the total budget is exhausted. Host-capacity errors stop immediately and are left for the next six-hour scheduled check. Jobs have a 15-minute timeout. An unexpected job failure stops that run; uncertain launch outcomes are never retried automatically.
 
-The initial `attempts_per_run` can be set between 1 and 60; continuations use 60. Setting the initial window to 1 permits a live handoff check after the first rejection and its five-minute wait, without increasing the total budget. At five-minute intervals, 1,000 rejected attempts span about 83 hours plus runner startup delays. Capacity is not guaranteed.
+The `attempts_per_run` input can be set between 1 and 60. The scheduled capacity check uses one attempt per run. The total rejection budget remains capped at 1,000. Capacity is not guaranteed.
 
 To stop an active retry loop, disable this workflow in GitHub Actions. The loop checks that state before each attempt. Set `OCI_PROVISIONING_ENABLED=false` to block automatic continuations; this flag does not interrupt an active run. Cancel the active run if an immediate stop is required, and inspect OCI for an unresolved launch before restarting.
 
@@ -82,7 +82,7 @@ Standard GitHub-hosted runners are free for public repositories. Private reposit
 
 Only one workflow run operates at a time. Before launching, the provisioner checks for an existing non-terminated instance with the target display name in the target compartment. Existing instances, including provisioning or stopped instances, prevent a second launch. A matching name with a conflicting shape or availability domain, or multiple matching instances, fails the preflight.
 
-A clear out-of-host-capacity or rate-limit rejection allows the next attempt after the five-minute interval. Every other launch error, including an uncertain timeout or server error, stops retries and requests that the workflow be disabled for manual investigation. A successful launch response also disables the workflow immediately; OCI acceptance does not prove the VM has reached RUNNING. Confirm that state in the OCI Console.
+A clear out-of-host-capacity rejection ends the current run without disabling the scheduled workflow; the next scheduled check may retry. A 429 rate-limit rejection receives bounded exponential backoff. Every other launch error, including an uncertain timeout or server error, stops retries and requests that the workflow be disabled for manual investigation. A successful launch response also disables the workflow immediately; OCI acceptance does not prove the VM has reached RUNNING. Confirm that state in the OCI Console.
 
 The workflow uses its built-in GitHub token with `actions: write` to check its state, disable itself, and dispatch capacity-retry continuations. It does not store a PAT. If disabling or continuation fails, the run reports failure; inspect OCI and the run before resuming. Never enable another provisioner for the same target concurrently. If a run is interrupted during a launch, inspect OCI before enabling or re-running it.
 
