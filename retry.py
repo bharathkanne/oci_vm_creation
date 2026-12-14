@@ -6,8 +6,10 @@ import subprocess
 import time
 
 
-INTERVAL_SECONDS = 300
-MAX_ATTEMPTS = 60
+CAPACITY_RETRY_SECONDS = 6 * 60 * 60
+THROTTLE_BASE_SECONDS = 30
+THROTTLE_MAX_SECONDS = 5 * 60
+MAX_ATTEMPTS = 1
 SCRIPT = Path(__file__).with_name("provision.sh")
 
 
@@ -51,27 +53,34 @@ def run():
         if result.returncode:
             return result.returncode
         decisions = output.read_bytes()[offset:].decode("utf-8").splitlines() if output.exists() else []
-        pauses = [line for line in decisions if line in ("pause=true", "pause=false")]
-        # Retry only the explicit final decision from this attempt. Missing
-        # output, acceptance, an existing VM, and uncertainty all stop here.
-        if not pauses or pauses[-1] != "pause=false":
-            return 0
-        remaining -= 1
-        if remaining == 0:
+        decisions = [line for line in decisions if line.startswith(("pause=", "retry_class="))]
+        # Capacity is not worth holding a runner for hours. A later run can
+        # make one fresh attempt; never automatically chain capacity failures.
+        if "retry_class=capacity" in decisions:
             with output.open("a", encoding="utf-8") as stream:
-                stream.write("pause=true\n")
-            print("Attempt limit reached without an accepted launch. Automatic provisioning will stop.", flush=True)
+                stream.write("pause=true\\n")
+            print("OutOfHostCapacity: stopping this run; retry in a later window.", flush=True)
             return 0
-        delay = max(0, INTERVAL_SECONDS - (time.monotonic() - started))
-        print(f"Capacity unavailable or rate limited. Next attempt in {delay:.0f} seconds.", flush=True)
-        time.sleep(delay)
-        if attempt == window:
-            if workflow_active():
+        if "retry_class=throttle" in decisions:
+            remaining -= 1
+            if remaining == 0:
                 with output.open("a", encoding="utf-8") as stream:
-                    stream.write(f"attempts_remaining={remaining}\n")
-                    stream.write("continue=true\n")
-                print("Retry window completed. Requesting an automatic continuation.", flush=True)
-            return 0
+                    stream.write("pause=true\\n")
+                print("Attempt budget exhausted after rate limiting.", flush=True)
+                return 0
+            delay = min(THROTTLE_BASE_SECONDS * (2 ** (attempt - 1)), THROTTLE_MAX_SECONDS)
+            delay = max(0, delay - (time.monotonic() - started))
+            print(f"OCI throttled the request. Bounded retry in {delay:.0f} seconds.", flush=True)
+            time.sleep(delay)
+            if attempt == window:
+                with output.open("a", encoding="utf-8") as stream:
+                    stream.write(f"attempts_remaining={remaining}\\n")
+                    stream.write("continue=true\\n")
+                return 0
+            continue
+        # Missing decision, acceptance, existing VM, or uncertain outcome:
+        # stop. Never infer that an unclassified failure is safe to retry.
+        return 0
     return 0
 
 
