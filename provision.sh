@@ -231,7 +231,7 @@ else
 fi
 if [[ "$CLASSIFY_STATUS" -eq 10 ]]; then
     set_output retry_class capacity
-    set_output pause true
+    set_output pause false
     log "Host capacity is unavailable. This run will stop; a later scheduled run may retry."
     exit 0
 elif [[ "$CLASSIFY_STATUS" -eq 11 ]]; then
