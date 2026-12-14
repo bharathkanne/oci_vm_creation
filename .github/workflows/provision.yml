@@ -46,6 +46,7 @@ jobs:
       VM_SSH_PUBLIC_KEY: ${{ secrets.VM_SSH_PUBLIC_KEY }}
       OCI_IMAGE_ID: ${{ secrets.OCI_IMAGE_ID }}
       OCI_REGION: ap-hyderabad-1
+      VM_BOOT_VOLUME_GB: "60"
       VM_DISPLAY_NAME: ${{ vars.VM_DISPLAY_NAME || 'oplify-agent' }}
       PROVISION_MODE: ${{ inputs.mode }}
       REMAINING_ATTEMPTS: ${{ inputs.remaining_attempts }}
