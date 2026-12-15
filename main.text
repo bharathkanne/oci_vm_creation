@@ -1,0 +1,240 @@
+# Bharath’s Azure AI DevOps & GPU Infrastructure Roadmap
+
+**Learning order:** Foundations → Azure DevOps → AI and LLMs → Agents and RAG → GPU infrastructure → AKS operations → Senior-level ownership.
+
+Start with strong foundations, then add AI applications and platform engineering—the progression used in your uploaded roadmap. Pasted text.txt
+
+**Essential:** First three months, at a basic working level.  
+**Later:** After your first working system.  
+**Senior track:** Develop through operational responsibility and production experience.
+
+Build the projects below as parts of **one portfolio: `azure-aks-ai-ops-assistant`**. Review familiar DevOps topics rather than starting them again.
+
+---
+
+## 1. Programming and infrastructure foundations — Essential
+
+### 1.1 Python and APIs
+**Subtopics:** Functions, files, JSON, exceptions, HTTP requests, input validation, logging, and tests.  
+**Tools:** Python, FastAPI, Pydantic, pytest, Git.  
+**Project:** Build an API that reads sample Linux logs and returns an error report.  
+**Resources:** [CS50 Python](https://cs50.harvard.edu/python/) · [FastAPI Tutorial](https://fastapi.tiangolo.com/tutorial/)
+
+### 1.2 Linux, networking, and containers
+**Subtopics:** Processes, permissions, DNS, HTTP/TLS, ports, container images, volumes, and health checks.  
+**Tools:** Linux, Docker, Bash, `curl`.  
+**Project:** Containerize your log API. Break its configuration, diagnose the failure, and restore it.  
+**Resources:** [Docker learning resources](https://docs.docker.com/learn/) · [Kubernetes Basics](https://kubernetes.io/docs/tutorials/kubernetes-basics/)
+
+---
+
+## 2. Azure and modern DevOps — Essential
+
+### 2.1 Azure infrastructure
+**Subtopics:** Resource groups, regions, virtual networks, storage, identities, permissions, tags, and infrastructure as code.  
+**Tools:** Azure CLI, Blob Storage, Azure Container Registry, **Bicep or Terraform**.  
+**Project:** Create a repeatable Azure lab with a registry and storage account. Include cleanup instructions.  
+**Resources:** [Azure architecture and services](https://learn.microsoft.com/en-us/training/paths/azure-fundamentals-describe-azure-architecture-services/) · [Bicep overview](https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/overview)
+
+### 2.2 Kubernetes and AKS
+**Subtopics:** Pods, Deployments, Services, probes, resource limits, service accounts, RBAC, and workload identity.  
+**Tools:** AKS, `kubectl`, Helm, Microsoft Entra Workload ID.  
+**Project:** Deploy your API to AKS with restricted permissions, health checks, and resource limits.  
+**Resources:** [Kubernetes Basics](https://kubernetes.io/docs/tutorials/kubernetes-basics/) · [AKS Workload Identity](https://learn.microsoft.com/en-us/azure/aks/workload-identity-overview)
+
+### 2.3 CI/CD and GitOps
+**Subtopics:** Build pipelines, tests, container publishing, pull-request reviews, deployment configuration, and rollback.  
+**Tools:** Azure Repos, Azure Pipelines, Azure Container Registry, **Flux or Argo CD**.  
+**Project:** Automatically test and build your API; deploy reviewed changes through GitOps.  
+**Resource:** [GitOps with Flux on Azure](https://learn.microsoft.com/en-us/azure/azure-arc/kubernetes/tutorial-use-gitops-flux2)
+
+---
+
+## 3. AI and LLM foundations — Essential
+
+### 3.1 Basic AI and machine learning
+**Subtopics:** AI versus ML, training versus inference, datasets, classification, evaluation, overfitting, vectors, and tensors.  
+**Tools:** Python, Jupyter, NumPy, PyTorch.  
+**Project:** Build a tiny CPU-only classifier using synthetic server-health data. Compare it with a simple rule.  
+**Resources:** [Google Introduction to ML](https://developers.google.com/machine-learning/intro-to-ml) · [PyTorch Basics](https://docs.pytorch.org/tutorials/beginner/basics/intro.html)
+
+### 3.2 How LLMs work
+**Subtopics:** Tokens, model weights, embeddings, attention, context windows, prompts, output limits, and incorrect answers.  
+**Tools:** Hugging Face Transformers and tokenizers.  
+**Project:** Inspect one small model and record its revision, token counts, configuration, and limitations.  
+**Resource:** [Hugging Face LLM Course](https://huggingface.co/learn/llm-course/chapter1/1)
+
+### 3.3 Calling a model from your application
+**Subtopics:** Model endpoints, authentication, structured responses, streaming, timeouts, and token usage.  
+**Tools:** Azure-hosted model endpoint, Microsoft Foundry, Python, FastAPI.  
+**Project:** Add an incident-summary feature to your log API. Require evidence and missing information in its answers.  
+**Resource:** [AI applications and agents on Azure](https://learn.microsoft.com/en-us/training/paths/introduction-to-ai-on-azure/)
+
+---
+
+## 4. AI agents and RAG — Essential
+
+### 4.1 Build a simple tool-using agent
+**Subtopics:** Workflows versus agents, tool definitions, validated arguments, tool results, stopping conditions, and execution limits.  
+**Tools:** Python functions, Pydantic, your model endpoint.  
+**Project:** Build an assistant that checks disk usage and service status through approved read-only functions.  
+**Resources:** [Hugging Face Agents Course](https://huggingface.co/learn/agents-course/en/unit0/introduction) · [Microsoft AI Agents for Beginners](https://github.com/microsoft/ai-agents-for-beginners)
+
+### 4.2 Build an AKS troubleshooting agent
+**Subtopics:** Kubernetes API access, namespace restrictions, pod conditions, events, logs, and evidence-based explanations.  
+**Tools:** Kubernetes Python client, AKS, Kubernetes RBAC.  
+**Project:** Investigate a failed test pod using three tools: inspect status, retrieve events, and read limited logs.  
+**Resources:** [Kubernetes Python client](https://github.com/kubernetes-client/python) · [Kubernetes RBAC](https://kubernetes.io/docs/reference/access-authn-authz/rbac/)
+
+**Starting rule:** Keep the agent read-only. Do not provide unrestricted shell access, secret access, or cluster-admin credentials.
+
+### 4.3 Embeddings and runbook search
+**Subtopics:** Document chunks, embeddings, vector search, keyword search, metadata, and access filters.  
+**Tools:** Azure AI Search, an embedding model, Blob Storage.  
+**Project:** Index your Linux and AKS runbooks. Return relevant passages and source identifiers before adding generated answers.  
+**Resource:** [Azure AI Search vector search](https://learn.microsoft.com/en-us/azure/search/vector-search-overview)
+
+### 4.4 RAG pipelines and evaluation
+**Subtopics:** Ingestion, retrieval, context assembly, citations, document updates, deletions, and unanswered questions.  
+**Tools:** Python, Azure AI Search, Kubernetes Jobs, pytest.  
+**Project:** Make your assistant answer from runbooks. Create a test set and check whether answers are supported by retrieved passages.  
+**Resources:** [Azure RAG overview](https://learn.microsoft.com/en-us/azure/search/retrieval-augmented-generation-overview) · [LLM Zoomcamp](https://github.com/DataTalksClub/llm-zoomcamp)
+
+---
+
+## 5. GPU infrastructure and inference — Essential
+
+### 5.1 GPU fundamentals
+**Subtopics:** CPU memory versus GPU memory, model size, precision, quantization, memory bandwidth, and KV cache.  
+**Tools:** PyTorch, `nvidia-smi`, an Azure GPU VM.  
+**Project:** Load one small model and measure memory usage with different prompt lengths and concurrency levels.  
+**Resource:** [NVIDIA Inference Optimization](https://developer.nvidia.com/blog/mastering-llm-techniques-inference-optimization/)
+
+### 5.2 Azure GPU setup and software compatibility
+**Subtopics:** GPU VM selection, regional availability, quota, drivers, CUDA compatibility, and container GPU access.  
+**Tools:** Azure CLI, NVIDIA drivers, NVIDIA Container Toolkit, Docker.  
+**Project:** Verify GPU access on the host, inside a container, and through PyTorch. Save the working version information.  
+**Resources:** [Azure GPU driver setup](https://learn.microsoft.com/en-us/azure/virtual-machines/linux/n-series-driver-setup) · [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html)
+
+### 5.3 Serve a model with vLLM
+**Subtopics:** Model loading, API serving, streaming, request limits, health checks, model revisions, and failure handling.  
+**Tools:** vLLM, Docker, your Azure GPU VM.  
+**Project:** Connect your assistant to a self-hosted model server instead of its original hosted endpoint.  
+**Resource:** [vLLM Quickstart](https://docs.vllm.ai/en/stable/getting_started/quickstart/)
+
+### 5.4 Benchmark inference performance
+**Subtopics:** Batching, prompt processing, token generation, first-token latency, throughput, queueing, and failures.  
+**Tools:** vLLM benchmark commands, serving metrics, a fixed test dataset.  
+**Project:** Compare several concurrency levels. Report latency, tokens per second, memory usage, and failed requests.  
+**Resources:** [vLLM benchmark guide](https://docs.vllm.ai/en/stable/cli/bench/serve/) · [vLLM Office Hours videos](https://vllm.ai/office-hours)
+
+---
+
+## 6. GPU Kubernetes and GPU operations — Essential
+
+### 6.1 GPU scheduling on AKS
+**Subtopics:** GPU node pools, device plugins, GPU resource requests, node labels, taints, tolerations, and startup probes.  
+**Tools:** AKS, Helm, the supported GPU-management components for your chosen setup.  
+**Project:** Run the assistant on CPU nodes and its model server on GPU nodes. Test scheduling and readiness.  
+**Resources:** [Kubernetes GPU scheduling](https://kubernetes.io/docs/tasks/manage-gpus/scheduling-gpus/) · [GPUs on AKS](https://learn.microsoft.com/en-us/azure/aks/use-nvidia-gpu)
+
+### 6.2 Model storage and deployment lifecycle
+**Subtopics:** Model artifacts, versioning, caching, downloads, cold starts, node replacement, deployment updates, and rollback.  
+**Tools:** Blob Storage, Azure Container Registry, AKS storage, GitOps.  
+**Project:** Measure model download and startup time. Update the server and demonstrate rollback.  
+**Resource:** [AKS GPU architecture](https://learn.microsoft.com/en-us/azure/architecture/reference-architectures/containers/aks-gpu/gpu-aks)
+
+### 6.3 GPU monitoring and troubleshooting
+**Subtopics:** GPU memory, utilization, health signals, out-of-memory failures, missing devices, driver problems, and application traces.  
+**Tools:** `nvidia-smi`, DCGM Exporter, Azure Monitor, Prometheus, Grafana.  
+**Project:** Build dashboards and a troubleshooting runbook for an unschedulable pod, failed GPU access, and excessive memory use.  
+**Resources:** [DCGM Exporter](https://docs.nvidia.com/datacenter/dcgm/latest/installation/install-dcgm-exporter.html) · [AKS monitoring](https://learn.microsoft.com/en-us/azure/azure-monitor/containers/kubernetes-monitoring-enable)
+
+### 6.4 Scaling and cost management
+**Subtopics:** Pod versus node scaling, queue-based scaling, cold starts, capacity limits, idle GPU cost, and cleanup.  
+**Tools:** KEDA, AKS cluster autoscaler, Azure Cost Management.  
+**Project:** Load-test the service, set scaling limits, document costs, and verify resource cleanup.  
+**Resources:** [KEDA Prometheus scaler](https://keda.sh/docs/latest/scalers/prometheus/) · [Azure budgets](https://learn.microsoft.com/en-us/azure/cost-management-billing/costs/tutorial-acm-create-budgets)
+
+---
+
+## 7. Security, LLMOps, and reliability — Essential
+
+### 7.1 Secure the assistant
+**Subtopics:** Authentication, authorization, secrets, prompt injection, document permissions, network restrictions, and audit logs.  
+**Tools:** Entra ID, AKS Workload Identity, Key Vault, Kubernetes RBAC.  
+**Project:** Test hostile document instructions and unauthorized tool requests. Confirm that application permissions block them.  
+**Resources:** [OWASP Prompt Injection](https://genai.owasp.org/llmrisk/llm01-prompt-injection/) · [AKS Workload Identity](https://learn.microsoft.com/en-us/azure/aks/workload-identity-overview)
+
+### 7.2 Test and release AI changes
+**Subtopics:** Model and prompt versioning, retrieval tests, tool-call tests, held-out evaluations, performance checks, and release gates.  
+**Tools:** pytest, MLflow, Azure Pipelines, GitOps.  
+**Project:** Block a deliberately degraded model or prompt change before deployment. Demonstrate rollback.  
+**Resources:** [MLflow Evaluation](https://mlflow.org/docs/latest/genai/eval-monitor/) · [Microsoft Agentic DevOps guide](https://devblogs.microsoft.com/all-things-azure/agentic-devops-practices-principles-strategic-direction/)
+
+### 7.3 Recover from failures
+**Subtopics:** Backups, restore tests, dependency failures, service targets, incident response, and postmortems.  
+**Tools:** Azure monitoring, storage backups, deployment runbooks.  
+**Project:** Stop the model server, restore a document index, and recover a broken release. Write an incident report.  
+**Resource:** [Google SRE Workbook](https://sre.google/workbook/table-of-contents/)
+
+---
+
+## 8. Advanced specialization — Later
+
+### 8.1 Stateful agents, MCP, and approval workflows
+**Subtopics:** Persistent state, memory, MCP tool connections, human approval, retries, and preventing duplicate actions.  
+**Tools:** LangGraph, an MCP SDK, PostgreSQL, optionally Azure Logic Apps.  
+**Project:** Create an incident workflow that proposes a GitOps change, waits for approval, and survives an application restart.  
+**Resources:** [LangGraph](https://docs.langchain.com/oss/python/langgraph/overview) · [MCP introduction](https://modelcontextprotocol.io/docs/getting-started/intro)
+
+### 8.2 GPU sharing and multi-tenant infrastructure
+**Subtopics:** Dedicated GPUs, time-slicing, MIG on supported hardware, quotas, priorities, and workload interference.  
+**Tools:** Supported NVIDIA GPU components, Kubernetes quotas, monitoring.  
+**Project:** Run two competing workloads and compare their performance under different supported allocation arrangements.  
+**Resource:** [NVIDIA GPU sharing](https://docs.nvidia.com/datacenter/cloud-native/gpu-operator/latest/gpu-sharing.html)
+
+### 8.3 Multi-GPU inference and networking
+**Subtopics:** Replication, tensor parallelism, pipeline parallelism, NCCL, interconnects, and network bottlenecks.  
+**Tools:** vLLM, compatible Azure GPU infrastructure, optionally KServe.  
+**Project:** Compare two single-GPU replicas with one two-GPU deployment where the model and hardware support both.  
+**Resource:** [vLLM Parallelism and Scaling](https://docs.vllm.ai/en/stable/serving/parallelism_scaling/)
+
+### 8.4 Fine-tuning and training operations
+**Subtopics:** Datasets, checkpoints, LoRA adapters, experiment tracking, model artifacts, and evaluation.  
+**Tools:** Azure Machine Learning, PyTorch, Hugging Face PEFT, MLflow.  
+**Project:** Run a small prepared fine-tuning example for incident-summary formatting and compare it with the original model.  
+**Resources:** [PEFT Quicktour](https://huggingface.co/docs/peft/en/quicktour) · [Azure Machine Learning and MLflow](https://learn.microsoft.com/en-us/azure/machine-learning/concept-mlflow)
+
+---
+
+## 9. Senior AI infrastructure engineering — Senior track
+
+### 9.1 Platform design and ownership
+**Subtopics:** Architecture trade-offs, capacity planning, availability, disaster recovery, security reviews, cost forecasting, and mentoring.  
+**Tools:** Your Azure platform, design documents, benchmarks, dashboards, and operational runbooks.  
+**Project:** Operate a small AI platform for two teams. Give them separate permissions, deployment procedures, and service targets. Help another engineer troubleshoot it.  
+**Resource:** [Google SRE Workbook](https://sre.google/workbook/table-of-contents/)
+
+**Senior-level goal:** Own reliability, security, performance, costs, and incidents—not simply learn more tools.
+
+---
+
+## Suggested first-three-month sequence
+
+**Month 1:** Review foundations and Azure DevOps; build the log API and incident summarizer.  
+**Month 2:** Build the restricted AKS agent and runbook-based RAG system.  
+**Month 3:** Add GPU serving, AKS deployment, monitoring, evaluation, and recovery tests.
+
+Apply permissions and tests from the start. Treat this schedule as a basic-version target, not a guarantee of mastery.
+
+## Final portfolio: Azure AKS AI Operations Assistant
+
+**Input:** A user question or sample incident.  
+**Evidence:** Approved AKS status, events, logs, and runbooks.  
+**Output:** An explanation with supporting sources and a proposed fix.  
+**Deployment:** Azure Pipelines → Container Registry → GitOps → AKS.  
+**Model:** Azure-hosted endpoint first; vLLM on GPU infrastructure later.  
+**Operations:** Monitoring, restricted permissions, evaluation tests, rollback, and cost controls.
+
+**Start now:** Python log-analysis API → incident summarizer → read-only AKS assistant. Learn GPU infrastructure after that first assistant works.
