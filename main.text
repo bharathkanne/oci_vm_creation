@@ -966,3 +966,638 @@ Operations: Monitoring, restricted permissions, evaluation tests, rollback, and 
 
 Start now: Python log-analysis API → incident summarizer → read-only AKS assistant. Learn GPU infrastructure after that first assistant works.
 
+
+# DevOps + AIOps: an in-depth learning roadmap
+
+**Recommended order: Linux and networking → programming and Git → DevOps → observability and SRE → data and machine learning → AIOps → controlled AI-assisted automation.**
+
+Do not start by trying to learn every cloud platform, Kubernetes tool, and AI framework. Build one application, learn to operate it reliably, and then add intelligence to its operational workflow.
+
+This roadmap assumes you are starting near the fundamentals. Each phase includes **topics, subtopics, tools, and a checkpoint**. The projects later in the roadmap connect these skills into a portfolio.
+
+## 1. Understand the different tracks
+
+| Track | Main purpose | Example |
+|---|---|---|
+| **DevOps** | Improve how teams build, test, release, and operate software through shared ownership and automation. | A tested code change moves through a repeatable deployment pipeline. |
+| **SRE: Site Reliability Engineering** | Apply engineering practices to service reliability, monitoring, incident response, and operational work. | Define a reliability target and alert when the service is consuming its error budget too quickly. |
+| **AIOps: AI for IT Operations** | Apply analytics and AI to operational data to help detect, investigate, and respond to problems. | Group related alerts, detect unusual latency, or suggest likely causes of an incident. |
+| **MLOps / LLMOps** | Manage the production lifecycle of machine-learning models and large-language-model applications. | Version a model, evaluate it, deploy it, and monitor its quality and performance. |
+
+DevOps and SRE provide the delivery and reliability foundations. **AIOps uses AI to improve operations; MLOps operates AI systems.** They overlap, but they are not interchangeable. [Google Cloud Documentation](https://docs.cloud.google.com/architecture/devops?trk=article-ssr-frontend-pulse_little-text-block\&utm_source=chatgpt.com)
+
+### The learning path
+
+```text
+Linux + Networking + Bash + Python + Git
+                    |
+                    v
+Applications + Databases + Containers
+                    |
+                    v
+Cloud + Infrastructure as Code + CI/CD + Security
+                    |
+                    v
+Kubernetes + GitOps + Observability + SRE
+                    |
+                    v
+Telemetry Data + Statistics + Machine Learning
+                    |
+                    v
+AIOps: Detection + Correlation + Forecasting
+                    |
+                    v
+Incident Copilot + Approval-Gated Remediation
+
+Optional specialization:
+MLOps / LLMOps / AI Infrastructure
+```
+
+**Security, documentation, testing, and cost control belong in every phase—not only at the end.**
+
+---
+
+# Part I — DevOps foundations
+
+## Phase 1: Linux, operating systems, and networking
+
+**Goal:** Understand what happens underneath an application and diagnose failures without relying entirely on a dashboard.
+
+### Topics and subtopics
+
+**Linux fundamentals:** Filesystem layout; absolute and relative paths; files and directories; ownership and permissions; users and groups; package installation; environment variables; standard input/output; pipes and redirection. Ubuntu’s command-line tutorial is a useful starting resource. [Ubuntu](https://ubuntu.com/desktop/docs/en/latest/tutorial/the-linux-command-line-for-beginners/)
+
+**Process and service management:** Processes and threads; process IDs; signals; exit codes; foreground and background execution; `systemd`; service startup; scheduled jobs; application logs; CPU, memory, disk, and file-descriptor usage.
+
+**Storage:** Filesystems; mounts; disk capacity versus inode exhaustion; permissions; log rotation; compression; backup creation and restoration.
+
+**Networking:** IP addresses; subnets and CIDR notation; routing; TCP and UDP; ports; DNS resolution; HTTP methods and status codes; TLS certificates; firewalls; proxies; load balancers; connection timeouts.
+
+**Troubleshooting practice:** Work through “DNS fails,” “connection refused,” “connection times out,” “TLS verification fails,” and “server returns HTTP 500” as different problems.
+
+**Tools to practice:** Ubuntu, Bash, SSH, `systemctl`, `journalctl`, `ps`, `top`, `free`, `df`, `du`, `grep`, `awk`, `sed`, `curl`, `dig`, `ss`, and `tcpdump`.
+
+**Checkpoint:** Deploy a small service on a Linux machine, deliberately stop it, and identify the failure using process information, listening ports, and logs.
+
+---
+
+## Phase 2: Bash, Python, Git, and SQL
+
+**Goal:** Turn repeatable operational tasks into tested, maintainable automation.
+
+### Topics and subtopics
+
+**Bash:** Variables; quoting; loops; conditions; functions; exit codes; argument parsing; environment handling; cleanup; defensive scripting. Practice a dry-run mode before allowing scripts to modify resources.
+
+**Python fundamentals:** Data types; collections; functions; modules; exceptions; file handling; virtual environments; dependency management; type hints; logging; command-line interfaces; HTTP requests; JSON and YAML processing. Then add timeouts, retries, pagination, and unit tests. [Python documentation](https://docs.python.org/3/tutorial/)
+
+**Git and collaboration:** Commits; branches; merge conflicts; pull requests; code review; tags; releases; `.gitignore`; reverting changes; reading history; finding the commit that introduced a regression. Learn merge versus rebase without rewriting shared history carelessly. [Git SCM](https://git-scm.com/book/en/v2)
+
+**SQL and databases:** Tables; keys; joins; aggregation; indexes; transactions; connection pools; schema migrations; backup and restore. Practice querying operational events by service, timestamp, and severity.
+
+**Tools to practice:** Bash, Python, `venv`, `pip`, `pytest`, Git, GitHub, PostgreSQL, and a Python HTTP client.
+
+**Checkpoint:** Build a Python command-line tool that checks several service endpoints, handles timeouts, produces structured output, and has automated tests.
+
+---
+
+## Phase 3: Application fundamentals and containers
+
+**Goal:** Package and run an application consistently.
+
+### Topics and subtopics
+
+**Application architecture:** Request/response flow; APIs; configuration; environment-specific settings; database connections; dependency failures; authentication basics; graceful shutdown; health endpoints.
+
+**Container fundamentals:** Images versus containers; image layers; registries; tags and digests; container networking; volumes; bind mounts; ports; environment variables.
+
+**Image engineering:** Dockerfiles; build context; `.dockerignore`; build caching; multi-stage builds; dependency pinning; non-root execution; minimizing runtime dependencies. Docker’s documentation covers container workflows and multi-stage image construction. [Docker Documentation](https://docs.docker.com/learn/paths/get-started-with-docker-containers/?utm_source=chatgpt.com)
+
+**Multi-container applications:** An application and database; startup dependencies; persistent storage; readiness checks; configuration injection; local troubleshooting.
+
+**Tools to practice:** Docker, Docker Compose, FastAPI or another familiar web framework, PostgreSQL, and a container registry.
+
+**Checkpoint:** A fresh machine can run your application from documented instructions. Data survives container replacement, and a database backup can be restored.
+
+**Do not confuse “the container starts” with “the application is ready to serve requests.”**
+
+---
+
+## Phase 4: One cloud platform
+
+**Goal:** Understand cloud infrastructure rather than memorize product names.
+
+Use **AWS as the example platform** for this roadmap. Azure or Google Cloud is a valid substitution; keep the underlying learning objectives.
+
+### Topics and subtopics
+
+**Identity:** Users versus roles; permission policies; least privilege; multifactor authentication; temporary credentials; workload identity; audit logs.
+
+**Networking:** Virtual networks; public and private subnets; route tables; internet access; security groups; load balancing; DNS; private connectivity.
+
+**Compute and storage:** Virtual machines; machine images; startup configuration; block storage; object storage; snapshots; availability zones; autoscaling concepts.
+
+**Managed services:** Managed databases; container registries; secrets management; monitoring; serverless execution; managed container platforms. These fit within AWS’s broader compute, storage, networking, database, security, and management service categories. [AWS Documentation](https://docs.aws.amazon.com/whitepapers/latest/aws-overview/introduction.html)
+
+**Cost management:** Resource tags; cost allocation; budget alerts; unused resources; data-transfer costs; resource cleanup.
+
+**Tools/services to practice:** AWS CLI, IAM, EC2, VPC, S3, EBS, RDS, ECR, CloudWatch, CloudTrail, Secrets Manager, and AWS Budgets.
+
+**Checkpoint:** Deploy your application into an isolated learning environment, explain its network path and permissions, and remove its resources cleanly.
+
+**Cost warning:** Budget notifications are not a guaranteed spending cap. AWS documents billing and notification delays that can allow spending to exceed a notification threshold. [AWS Documentation](https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-managing-costs.html)
+
+---
+
+## Phase 5: Infrastructure as Code and configuration management
+
+**Goal:** Rebuild infrastructure from version-controlled definitions.
+
+### Topics and subtopics
+
+**Infrastructure as Code:** Declarative configuration; providers; resources; variables; outputs; dependency relationships; reusable modules; planning changes before applying them.
+
+**State management:** Local versus remote state; access control; encryption; locking where supported; state backups; import; drift; recovery after interrupted operations. State and plan files can contain sensitive information and need protection. [opentofu.org](https://opentofu.org/docs/intro/?trk=article-ssr-frontend-pulse_little-text-block\&utm_source=chatgpt.com)
+
+**Environment design:** Separate development and production concerns; avoid accidental cross-environment changes; review destructive changes; use consistent naming and tagging.
+
+**Configuration management:** Inventories; playbooks; roles; templates; handlers; package installation; service configuration; idempotence—the ability to repeat an operation without creating unwanted additional changes.
+
+**Tools to practice:** **OpenTofu or Terraform—choose one first.** Add Ansible for remote-system configuration and automation. Ansible’s model centers on a control node, an inventory, and managed nodes. [docs.ansible.com](https://docs.ansible.com/projects/ansible/latest/getting_started/index.html)
+
+**Checkpoint:** Create an environment, destroy it, and recreate it from your repository. A second configuration run should not make unnecessary changes.
+
+---
+
+## Phase 6: CI/CD and software supply-chain security
+
+**Goal:** Make delivery repeatable, reviewable, and recoverable.
+
+### Topics and subtopics
+
+**Continuous integration:** Pull-request checks; linting; unit tests; integration tests; dependency installation; caching; build artifacts; test reports.
+
+**Continuous delivery and deployment:** Environment promotion; deployment approvals; smoke tests; release metadata; rollback; database migration compatibility; rolling, blue-green, and canary deployment concepts.
+
+**Pipeline design:** Build an artifact once and promote that same artifact. Separate application builds from infrastructure changes. Make failed checks stop promotion.
+
+**Credential security:** Minimum workflow permissions; protected environments; trusted branches; short-lived cloud credentials. GitHub Actions supports OpenID Connect authentication to cloud providers without storing long-lived cloud credentials as repository secrets. [GitHub Docs](https://docs.github.com/en/actions/how-tos/secure-your-work/security-harden-deployments/oidc-in-cloud-providers?utm_source=chatgpt.com)
+
+**Supply-chain security:** Dependency and container scanning; infrastructure misconfiguration checks; secret detection; software bills of materials; artifact signing; signature verification. Trivy provides scanning capabilities, while Sigstore/Cosign supports signing and verifying artifacts. [Trivy](https://trivy.dev/docs/dev/guide/scanner/misconfiguration/?utm_source=chatgpt.com)
+
+**Tools to practice:** GitHub Actions, `pytest`, Trivy, Cosign, a container registry, and your cloud’s identity system.
+
+**Checkpoint:** A failing test blocks release, an untrusted artifact fails verification, and a deliberately broken release can be rolled back.
+
+A useful target workflow:
+
+```text
+Pull request
+  -> Test and scan
+  -> Build immutable artifact
+  -> Sign and publish
+  -> Deploy to staging
+  -> Run smoke tests
+  -> Approve promotion
+  -> Deploy and verify
+```
+
+---
+
+## Phase 7: Kubernetes and GitOps
+
+**Goal:** Operate containerized applications declaratively and understand why deployments fail.
+
+### Topics and subtopics
+
+**Cluster architecture:** Control plane; worker nodes; API server; scheduler; controllers; kubelet; reconciliation—the process of bringing actual state toward declared state.
+
+**Workloads:** Pods; Deployments; ReplicaSets; StatefulSets; DaemonSets; Jobs; CronJobs; namespaces; labels and selectors.
+
+**Networking and storage:** Services; cluster DNS; Gateway API; NetworkPolicies; persistent volumes; persistent volume claims; storage classes.
+
+**Application reliability:** Startup, readiness, and liveness probes; resource requests and limits; rolling updates; disruption budgets; scheduling; autoscaling prerequisites; graceful termination.
+
+**Security:** Role-based access control; service accounts; restricted permissions; pod security; non-root workloads; secret handling. Base64-encoding a Kubernetes Secret does not make its contents safe to publish in Git. [Kubernetes](https://kubernetes.io/docs/concepts/security/security-checklist/?utm_source=chatgpt.com)
+
+**GitOps:** Desired state in Git; reconciliation; environment promotion; drift detection; reviewable configuration changes; rollback through version history. Argo CD implements declarative GitOps delivery for Kubernetes. [GitHub](https://github.com/argoproj/argo-cd?utm_source=chatgpt.com)
+
+**Tools to practice:** Kubernetes, `kubectl`, kind or minikube, Helm, Argo CD, and a supported Gateway API implementation.
+
+**Current learning priority:** Understand existing Ingress configurations, but learn Gateway API for new routing designs. Kubernetes recommends Gateway; the Ingress API is frozen, not scheduled for removal. [Kubernetes](https://kubernetes.io/docs/concepts/services-networking/ingress/?utm_source=chatgpt.com)
+
+**Checkpoint:** Diagnose an image-pull failure, a crash loop, a failed readiness probe, and a misconfigured Service. Restore a working deployment through Git.
+
+---
+
+# Part II — Observability and reliability
+
+## Phase 8: Monitoring, observability, and SRE
+
+**Goal:** Explain whether users are experiencing a problem, where it is occurring, and what evidence supports your diagnosis.
+
+Start basic monitoring earlier; this phase develops it into a complete reliability practice.
+
+### Topics and subtopics
+
+**Telemetry:** Metrics; logs; distributed traces; request identifiers; trace context; structured logging; deployment events; service metadata.
+
+**Metrics:** Counters; gauges; histograms; rates; latency percentiles; error ratios; label cardinality; missing data; retention.
+
+**Instrumentation:** Automatic versus manual instrumentation; meaningful spans; context propagation; sampling; collection pipelines; redaction.
+
+**Tool responsibilities:** OpenTelemetry generates, collects, and exports telemetry—it is **not itself the storage or visualization backend**. Use Prometheus for metrics, Grafana for visualization, and appropriate log and trace backends such as Loki and Tempo. [OpenTelemetry](https://opentelemetry.io/docs/what-is-opentelemetry/)
+
+**Reliability objectives:** Service-level indicators, or SLIs; service-level objectives, or SLOs; error budgets; user-facing availability; latency targets; burn-rate alerts. Google’s SRE workbook explains how to turn SLOs into actionable alerts. [sre.google](https://sre.google/workbook/alerting-on-slos/?utm_source=chatgpt.com)
+
+**Incident response:** Severity; ownership; escalation; incident timelines; communication; runbooks; recovery validation; blameless postmortems.
+
+**Resilience:** Timeouts; bounded retries; exponential backoff; idempotency; overload protection; dependency isolation; backup restoration; recovery-time and recovery-point objectives.
+
+**Delivery measurement:** Learn DORA’s current five delivery metrics: change lead time, deployment frequency, failed deployment recovery time, change fail rate, and deployment rework rate. Use them to improve a service’s delivery process, not rank individuals. [dora.dev](https://dora.dev/guides/dora-metrics/)
+
+**Tools to practice:** OpenTelemetry Collector, Prometheus, Alertmanager, Grafana, Loki, and Tempo.
+
+**Checkpoint:** Follow one failed request across logs and traces, identify the failing dependency, and explain how the incident affected an SLO.
+
+---
+
+# Part III — AIOps
+
+## Phase 9: Operational data, statistics, and ML foundations
+
+**Goal:** Build trustworthy datasets before building intelligent detectors.
+
+### Topics and subtopics
+
+**Operational data engineering:** Timestamp normalization; time zones; clock skew; missing samples; duplicates; inconsistent service names; schema changes; delayed events; retention; sensitive-data removal.
+
+**Feature engineering:** Rolling averages; rolling quantiles; request rates; error ratios; changes from baseline; lagged values; deployment indicators; workload context; service dependencies.
+
+**Statistics:** Mean and median; variance; percentiles; distributions; correlation; sampling; confidence intervals; seasonality; trends; autocorrelation.
+
+**ML fundamentals:** Supervised versus unsupervised learning; training and validation; overfitting; feature scaling; class imbalance; precision; recall; precision-recall curves; model drift.
+
+**Time-series evaluation:** Train on earlier data and evaluate on later data. Do not randomly mix related time windows across training and testing. Scikit-learn’s time-series cross-validation documentation specifically warns against training on future observations and evaluating on the past. [Scikit-learn](https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.TimeSeriesSplit.html)
+
+**Additional project safeguards:** Keep an incident’s overlapping windows together where necessary; fit preprocessing only on training data; keep injected-fault labels out of model features; record dataset versions.
+
+**Tools to practice:** Python, pandas, NumPy, SQL, Jupyter, scikit-learn, and statsmodels.
+
+**Checkpoint:** Produce a reproducible telemetry dataset with documented features, labels, time boundaries, missing-data rules, and known limitations.
+
+---
+
+## Phase 10: Classical AIOps—detection, correlation, and forecasting
+
+**Goal:** Improve a specific operational task and measure whether the improvement is real.
+
+### Topics and subtopics
+
+**Anomaly detection:** Start with fixed thresholds, rolling baselines, and seasonal baselines. Then compare methods such as Isolation Forest or Local Outlier Factor. Scikit-learn provides several novelty and outlier-detection approaches; they are alternatives to evaluate, not guaranteed improvements. [Scikit-learn](https://scikit-learn.org/stable/modules/outlier_detection?utm_source=chatgpt.com)
+
+**Forecasting:** Predict capacity, traffic, or resource demand; compare against naive and seasonal-naive forecasts; study exponential smoothing and ARIMA-family methods; evaluate forecast errors and uncertainty. Statsmodels provides time-series analysis and forecasting tools. [statsmodels.org](https://www.statsmodels.org/stable/tsa.html)
+
+**Alert correlation:** Deduplication; temporal grouping; service ownership; dependency relationships; deployment context; suppression during maintenance; incident-level grouping.
+
+**Log analytics:** Parsing; template extraction; keyword matching; text representations; clustering; grouping similar failures.
+
+**Investigation support:** Rank possible causes using deployment history, dependency failures, traces, and resource changes. Distinguish an observed correlation from a proven root cause.
+
+### What your evaluation should measure
+
+| Use case | Suggested evaluation |
+|---|---|
+| Anomaly detection | Incident recall, false alerts per day, detection delay |
+| Alert grouping | Correct grouping, missed relationships, unrelated alerts merged |
+| Forecasting | Error against a baseline, prediction-interval coverage |
+| Investigation support | Whether the real cause appears among top-ranked hypotheses |
+| Operational usefulness | Investigation time, operator feedback, missed incidents |
+
+These are proposed project evaluation criteria—not universal acceptance thresholds.
+
+**Tools to practice:** scikit-learn, statsmodels, pandas, SQL, and MLflow for experiment tracking.
+
+**Checkpoint:** Publish a held-out comparison against a simple baseline. Keeping the simpler rule when it performs better is a valid engineering result.
+
+---
+
+## Phase 11: LLM-assisted operations and incident copilots
+
+**Goal:** Use a language model to organize evidence and assist investigation—not invent explanations.
+
+### Topics and subtopics
+
+**LLM fundamentals:** Tokens; context limits; structured output; tool calling; latency; cost; model limitations.
+
+**Retrieval-augmented generation, or RAG:** Retrieve relevant runbooks and incident records before generating an answer. Study document chunking, embeddings, keyword search, semantic search, metadata filtering, freshness, and access controls.
+
+**Knowledge sources:** Approved runbooks; service ownership; architecture notes; postmortems; deployment history; operational procedures.
+
+**Incident assistance:** Summarize an incident timeline; identify affected services; retrieve relevant procedures; distinguish facts from hypotheses; suggest read-only diagnostic queries.
+
+**Retrieval tools:** PostgreSQL with pgvector is one option for adding vector similarity search to a database already used in your projects. [GitHub](https://github.com/pgvector/pgvector)
+
+**Security:** Treat logs, tickets, and retrieved documents as untrusted input. Test prompt injection, secret exposure, unsafe tool requests, and attempts to bypass authorization. Prompt wording alone is not a sufficient security boundary. [cheatsheetseries.owasp.org](https://cheatsheetseries.owasp.org/cheatsheets/LLM_Prompt_Injection_Prevention_Cheat_Sheet.html?utm_source=chatgpt.com)
+
+**Evaluation:** Evidence correctness; source relevance; unsupported claims; appropriate abstention; access-control compliance; response latency; cost per investigation.
+
+**Suggested stack:** Python, FastAPI, PostgreSQL/pgvector, one model API, and an evaluation harness. Start without a complex multi-agent framework.
+
+**Checkpoint:** The assistant cites its evidence, says when evidence is insufficient, and cannot execute production changes.
+
+---
+
+## Phase 12: Safe automated remediation
+
+**Goal:** Move from recommendations to narrowly controlled actions.
+
+Use this progression:
+
+```text
+Read-only investigation
+        ->
+Suggested action
+        ->
+Human-approved action
+        ->
+Bounded automation for a validated, low-risk case
+```
+
+### Topics and subtopics
+
+**Action design:** Explicitly allowed actions; strict parameter validation; preconditions; environment boundaries; least-privilege credentials; idempotence.
+
+**Execution controls:** Approval tied to the exact action and target; approval expiration; timeouts; retry limits; cooldowns; maximum action counts; emergency disablement.
+
+**Verification:** Check whether the action improved the service; detect partial failure; stop escalation; use a tested rollback or recovery procedure.
+
+**Auditability:** Record the incident, evidence, proposed action, approver, exact parameters, execution result, and verification result.
+
+**Separation of responsibilities:** Let the model propose an action. Let deterministic application code and authorization policies decide whether execution is permitted.
+
+OWASP’s agent-security guidance emphasizes constrained tools, least privilege, action-specific approvals, auditability, and tests for approval bypass and privilege escalation. [cheatsheetseries.owasp.org](https://cheatsheetseries.owasp.org/cheatsheets/AI_Agent_Security_Cheat_Sheet.html)
+
+**Tools to practice:** A small Python policy layer, approved automation workflows, GitHub Actions or Ansible, and an audit store.
+
+**Checkpoint:** Test denied actions, expired approval, duplicate requests, execution timeout, and failed verification—not only the successful path.
+
+---
+
+# Part IV — Optional MLOps / LLMOps specialization
+
+## Phase 13: Operating AI applications in production
+
+Choose this branch when your goal includes deploying and maintaining models, rather than only applying AI to operations.
+
+### Topics and subtopics
+
+**Reproducibility:** Version code, datasets, preprocessing, parameters, dependencies, and evaluation results.
+
+**Experiment tracking and registry:** Record runs; compare models; register versions; attach evaluation evidence; manage approved deployment candidates. MLflow provides experiment tracking, evaluation, model-registry, and deployment capabilities. [MLflow AI Platform](https://mlflow.org/docs/latest/ml?utm_source=chatgpt.com)
+
+**Data and training pipelines:** Schema validation; data quality; feature consistency; retraining triggers; orchestration; lineage; reproducible datasets. DVC is one option for versioning data and models and defining reproducible pipelines. [Data Version Control · DVC](https://doc.dvc.org/start)
+
+**Serving:** Batch versus online inference; request validation; model loading; concurrency; resource use; canary and shadow deployment; rollback.
+
+**Monitoring:** Service latency and errors; prediction quality when labels become available; feature distributions; drift; business outcomes. In your projects, require evaluation before promoting a retrained model.
+
+**LLMOps:** Prompt and retrieval versioning; evaluation datasets; model changes; response quality; safety; token consumption; caching; rate limits; provider fallback.
+
+**Advanced AI infrastructure:** GPU memory; batching; quantization; throughput; time to first token; inference benchmarking. Explore vLLM when your project actually requires self-hosted model serving. [docs.vllm.ai](https://docs.vllm.ai/en/latest/)
+
+**Checkpoint:** Reproduce a model, deploy it, evaluate a replacement, and roll back without losing the associated lineage and evaluation records.
+
+---
+
+# Part V — Projects to build, in order
+
+Use **one evolving application** for Projects 1–6. Then use its telemetry and incident history for Projects 7–9.
+
+Run fault injection only in isolated systems you own or are authorized to test.
+
+## Project 1: Linux operations toolkit
+
+**Build:** A repository containing a service-health checker, a log-analysis tool, and a backup-and-restore workflow.
+
+**Stack:** Linux, Bash, Python, `systemd`, Git, and `pytest`.
+
+**Required features:** Configuration files, structured logging, useful exit codes, timeouts, dry-run behavior where relevant, and tests.
+
+**Acceptance test:** Another person can install it from the README, detect a stopped service, and restore a backup into a separate location.
+
+---
+
+## Project 2: Containerized application with a database
+
+**Build:** A small task-management, inventory, or incident-tracking API with PostgreSQL.
+
+**Stack:** FastAPI, PostgreSQL, Docker, and Docker Compose.
+
+**Required features:** Database migrations, persistent storage, health/readiness endpoints, structured application logs, and automated API tests.
+
+**Acceptance test:** Start it from a clean checkout, replace the application container without losing database data, and restore the database from backup.
+
+**Deliverable:** Architecture diagram, startup instructions, test results, and a recovery procedure.
+
+---
+
+## Project 3: Reproducible cloud environment
+
+**Build:** A learning environment containing networking, a virtual machine, access policies, storage, and application configuration.
+
+**Stack:** AWS, OpenTofu or Terraform, and Ansible.
+
+**Required features:** Version-controlled infrastructure, protected state, resource tags, reviewed change plans, restricted access, and cleanup instructions.
+
+**Acceptance test:** Rebuild from an empty environment. Confirm that a second configuration run is idempotent.
+
+**Deliverable:** Infrastructure code, a network diagram, permissions explanation, and an estimated cost breakdown.
+
+---
+
+## Project 4: Secure delivery pipeline
+
+**Build:** A pipeline that tests, scans, builds, signs, publishes, and deploys the application.
+
+**Stack:** GitHub Actions, Trivy, Cosign, and a container registry.
+
+**Required features:** Pull-request checks, restricted workflow permissions, short-lived cloud authentication, staging tests, and approval-based promotion.
+
+**Acceptance test:** Show that a failing test prevents release and that an artifact not signed by the expected trusted identity is rejected.
+
+**Deliverable:** A recorded deployment and rollback demonstration.
+
+---
+
+## Project 5: Kubernetes GitOps platform
+
+**Build:** Deploy the same application to a local Kubernetes cluster through Git.
+
+**Stack:** kind or minikube, Kubernetes, Helm, Argo CD, and Gateway API.
+
+**Required features:** Readiness checks, resource configuration, controlled secrets handling, environment-specific configuration, and reviewable releases.
+
+**Acceptance test:** Introduce a broken release, diagnose it, and restore the previous desired state through Git.
+
+**Important boundary:** A successful local-cluster demonstration does not establish production multi-zone resilience.
+
+---
+
+## Project 6: Observability and incident laboratory
+
+**Build:** An instrumented application with metrics, logs, traces, dashboards, alerts, and runbooks.
+
+**Stack:** OpenTelemetry, Prometheus, Grafana, Loki, Tempo, and Alertmanager.
+
+**Experiments:** Dependency unavailability, increased latency, application errors, resource pressure, and a bad deployment.
+
+**Acceptance test:** For each experiment, record the fault start, alert time, investigation steps, recovery time, and evidence supporting the diagnosis.
+
+The OpenTelemetry Demo is an alternative practice application with documented, feature-flag-driven failure scenarios. [OpenTelemetry](https://opentelemetry.io/docs/demo/)
+
+---
+
+## Project 7: AIOps anomaly-detection service
+
+**Build:** A service that consumes telemetry and identifies potentially actionable anomalies.
+
+**Stack:** Python, pandas, scikit-learn, statsmodels, FastAPI, and MLflow.
+
+**Required features:** A simple alert-rule baseline, at least one statistical or ML alternative, chronological evaluation, reproducible features, and grouped incident outputs.
+
+**Acceptance test:** Compare incident recall, false alerts per day, and detection delay on held-out periods.
+
+**Deliverable:** An honest evaluation report—including cases where the ML approach loses to the baseline.
+
+Do not report only a generic “accuracy” percentage.
+
+---
+
+## Project 8: Evidence-grounded incident copilot
+
+**Build:** An assistant that answers questions using your runbooks, incident records, and read-only telemetry queries.
+
+**Stack:** Python, FastAPI, PostgreSQL/pgvector, and one model API.
+
+**Required features:** Source references, timestamps, service-level filtering, access controls, bounded queries, and an explicit “insufficient evidence” response.
+
+**Acceptance test:** Create a held-out evaluation set—for example, 50 incident questions—including missing information, stale runbooks, irrelevant documents, and unauthorized requests.
+
+**Deliverable:** A scorecard for evidence correctness, unsupported claims, access-control behavior, latency, and cost.
+
+---
+
+## Project 9: Approval-gated incident response — capstone
+
+**Build:** Connect detection, investigation, recommendation, approval, execution, and verification.
+
+A suitable lab action is **rolling back a deliberately broken stateless application release to a previously validated version**.
+
+```text
+Application telemetry
+        |
+        v
+Detection and alert grouping
+        |
+        v
+Evidence collection + runbook retrieval
+        |
+        v
+Incident summary + proposed action
+        |
+        v
+Policy checks + human approval
+        |
+        v
+Controlled execution
+        |
+        v
+Service verification + audit record
+```
+
+**Acceptance test:** Demonstrate the successful path and denied action, expired approval, duplicate request, timeout, and unsuccessful recovery cases.
+
+**Deliverable:** End-to-end demonstration, threat model, failure analysis, audit trail, and measured evaluation results.
+
+---
+
+## Project 10: Production-style model service — optional
+
+**Build:** A versioned prediction service with a reproducible training pipeline.
+
+**Stack:** DVC, MLflow, FastAPI, Docker, CI/CD, and your existing monitoring stack.
+
+**Required features:** Dataset versioning, recorded experiments, evaluation gates, registered model versions, deployment metadata, and rollback.
+
+**Acceptance test:** Reproduce a previous model from its recorded inputs and reject a replacement that fails predefined quality checks.
+
+**Deliverable:** A model lifecycle demonstration—not merely a notebook with a trained model.
+
+---
+
+# Part VI — Suggested learning schedule
+
+At **10–15 focused hours per week**, use this as a **40-week planning example**, not a deadline or a promise of job readiness. Extend the foundations when programming or Linux is new.
+
+| Period | Main focus | Project milestone |
+|---|---|---|
+| Weeks 1–6 | Linux, networking, Bash, Python, Git, SQL | Operations toolkit |
+| Weeks 7–10 | Applications, containers, cloud fundamentals | Containerized application |
+| Weeks 11–16 | Infrastructure as Code, configuration, CI/CD, security | Reproducible cloud and delivery pipeline |
+| Weeks 17–22 | Kubernetes, GitOps, instrumentation | Declarative deployment and telemetry |
+| Weeks 23–28 | SRE, incident experiments, statistics, data preparation | Incident laboratory and dataset |
+| Weeks 29–34 | Detection, forecasting, correlation, evaluation | AIOps service |
+| Weeks 35–40 | Incident copilot, guarded actions, portfolio integration | End-to-end capstone |
+| Additional specialization | MLOps, LLMOps, AI infrastructure | Model lifecycle project |
+
+A practical weekly allocation is roughly **half building and debugging, one-quarter studying, and one-quarter testing, documenting, and reviewing results**.
+
+Advance when you can explain and demonstrate the checkpoint—not merely when you have watched the lessons.
+
+---
+
+# Part VII — Tool priorities and portfolio standards
+
+## What to learn deeply first
+
+For **DevOps**, prioritize Linux, networking, Python, Git, Docker, one cloud, one Infrastructure-as-Code tool, one CI system, Kubernetes fundamentals, and observability.
+
+For **AIOps**, add SQL, telemetry engineering, statistics, pandas, scikit-learn, time-series evaluation, incident correlation, retrieval, and controlled tool execution.
+
+For **MLOps**, add reproducible data pipelines, MLflow, model-serving patterns, and model-quality monitoring.
+
+**Defer until a project requires them:** Multi-cloud architectures, service meshes, large streaming platforms, custom Kubernetes operators, feature stores, multi-agent systems, and GPU clusters. These are specialization choices, not prerequisites for your first useful project.
+
+## What every substantial repository should contain
+
+```text
+project/
+├── app/
+├── tests/
+├── infra/
+├── configuration/
+├── deploy/
+├── observability/
+├── aiops/
+├── evaluation/
+├── docs/
+│   ├── architecture.md
+│   ├── runbook.md
+│   ├── threat-model.md
+│   └── incident-reports/
+├── .github/workflows/
+└── README.md
+```
+
+Include reproducible setup, tested dependency versions, architecture decisions, operating instructions, failure scenarios, recovery steps, evaluation methodology, limitations, and cleanup instructions.
+
+For AI projects, additionally document the dataset, time split, baseline, model or prompt version, measured results, and known failure cases.
+
+## Your final readiness test
+
+You should be able to take an unfamiliar failure and explain:
+
+**What changed? What is affected? What evidence supports the diagnosis? What is the safest recovery action? How will you verify recovery? What should change to prevent recurrence?**
+
+The strongest outcome from this roadmap is not familiarity with dozens of tools. It is **three demonstrable capabilities: delivering software reliably, diagnosing failures from evidence, and using AI to improve operations without surrendering control of the system.**
